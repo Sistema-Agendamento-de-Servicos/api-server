@@ -1,5 +1,7 @@
 package ruandev.com.systemspringboot.middlewares;
 
+import com.auth0.jwt.exceptions.JWTVerificationException;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,7 +13,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import ruandev.com.systemspringboot.domain.User;
-import ruandev.com.systemspringboot.exception.BadRequestException;
 import ruandev.com.systemspringboot.repository.UserRepository;
 import ruandev.com.systemspringboot.security.SecurityConfiguration;
 import ruandev.com.systemspringboot.service.JwtTokenService;
@@ -28,29 +29,42 @@ public class UserAutenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        if(checkIfEndpointIsNotPublic(request)){
-            String token = recoveryToken(request);
-            if(token != null) {
+        if (checkIfEndpointIsNotPublic(request)) {
+            try {
+                String token = recoveryToken(request);
+                if (token == null || token.isBlank()) {
+                    unauthorized(response);
+                    return;
+                }
                 String subject = jwtTokenService.getSubjectFromToken(token);
-                User user = userRepository.findByEmail(subject).orElseThrow(() -> new BadRequestException("user not found"));
-                UserDetailsImpl userDetails = new UserDetailsImpl(user);
-
-                Authentication authentication
-                        = new UsernamePasswordAuthenticationToken(userDetails.getUsername(),
-                        null,
-                        userDetails.getAuthorities());
+                User user = userRepository.findByEmail(subject).orElse(null);
+                if (user == null) {
+                    unauthorized(response);
+                    return;
+                }
+                UserDetailsImpl details = new UserDetailsImpl(user);
+                Authentication authentication = new UsernamePasswordAuthenticationToken(
+                        details, null, details.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-            }else{
-                throw new BadRequestException("invalid or empty token");
+            } catch (JWTVerificationException exception) {
+                SecurityContextHolder.clearContext();
+                unauthorized(response);
+                return;
             }
         }
         filterChain.doFilter(request, response);
     }
 
+    private void unauthorized(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+        response.getWriter().write("{\"status\":401,\"title\":\"Authentication required\"}");
+    }
+
     private String recoveryToken(HttpServletRequest request) {
         String authorizationHeader = request.getHeader("Authorization");
-        if (authorizationHeader != null) {
-            return authorizationHeader.replace("Bearer ", "");
+        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            return authorizationHeader.substring(7);
         }
         return null;
     }

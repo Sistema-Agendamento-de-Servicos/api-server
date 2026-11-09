@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ruandev.com.systemspringboot.domain.User;
+import ruandev.com.systemspringboot.dto.user.UserResponseDto;
 import ruandev.com.systemspringboot.dto.user.UserPostDto;
 import ruandev.com.systemspringboot.dto.user.UserPutDto;
 import ruandev.com.systemspringboot.service.UserService;
@@ -17,8 +17,8 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<User> findById(@PathVariable Long id){
-        return ResponseEntity.ok(userService.findByIdOrThrowBadRequestException(id));
+    public ResponseEntity<UserResponseDto> findById(@PathVariable Long id){
+        return ResponseEntity.ok(UserResponseDto.from(userService.findByIdOrThrowBadRequestException(id)));
     }
 
 

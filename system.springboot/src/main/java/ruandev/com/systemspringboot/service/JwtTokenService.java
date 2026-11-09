@@ -1,5 +1,7 @@
 package ruandev.com.systemspringboot.service;
 
+import org.springframework.beans.factory.annotation.Value;
+
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
@@ -13,12 +15,20 @@ import java.time.ZonedDateTime;
 
 @Service
 public class JwtTokenService {
-    private static final String SECRET_KEY = "b2cb23f36dd46c655342a8231cf21baf";
+    private final String secretKey;
+
+    public JwtTokenService(@Value("${security.jwt.secret}") String secretKey) {
+        if (secretKey == null || secretKey.length() < 32) {
+            throw new IllegalArgumentException("JWT_SECRET must contain at least 32 characters");
+        }
+        this.secretKey = secretKey;
+    }
+
     private static final String ISSUER = "autocar-api";
 
     public String generateToken(UserDetailsImpl userDetails) {
         try {
-            Algorithm algorithm = Algorithm.HMAC256(SECRET_KEY);
+            Algorithm algorithm = Algorithm.HMAC256(secretKey);
             return JWT.create()
                     .withIssuer(ISSUER)
                     .withIssuedAt(creationDate())
@@ -32,7 +42,7 @@ public class JwtTokenService {
 
     public String getSubjectFromToken(String token) {
         try {
-            Algorithm algorithm = Algorithm.HMAC256(SECRET_KEY);
+            Algorithm algorithm = Algorithm.HMAC256(secretKey);
             return JWT.require(algorithm)
                     .withIssuer(ISSUER)
                     .build()

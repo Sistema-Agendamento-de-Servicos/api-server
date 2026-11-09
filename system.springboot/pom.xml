@@ -28,6 +28,7 @@
     </scm>
     <properties>
         <java.version>21</java.version>
+        <dev.build.directory>target</dev.build.directory>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
         <spring-security.version>6.5.2</spring-security.version>
     </properties>
@@ -67,7 +68,7 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>runtime</scope>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -97,6 +98,7 @@
     </dependencies>
 
     <build>
+        <directory>${dev.build.directory}</directory>
         <plugins>
 
             <plugin>

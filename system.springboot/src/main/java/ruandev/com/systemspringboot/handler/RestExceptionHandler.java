@@ -60,7 +60,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler{
         ExceptionDetails exceptionDetails = ExceptionDetails.builder()
                 .timestamp(LocalDateTime.now())
                 .status(statusCode.value())
-                .title(ex.getCause().getMessage().toString())
+                .title(statusCode.toString())
                 .details(ex.getMessage())
                 .developerMessage(ex.getClass().getName())
                 .build();

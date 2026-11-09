@@ -53,8 +53,10 @@ public class SchedulingService {
         this.schedulingRepository.save(agendamento);
     }
 
+    @Transactional
     public void updateStatus(SchedulingUpdateStatusDto schedulingUpdateStatusDTO){
-        schedulingRepository.updateByStatus(schedulingUpdateStatusDTO.getStatus()
-                , schedulingUpdateStatusDTO.getIdScheduling());
+        if (schedulingRepository.updateByStatus(schedulingUpdateStatusDTO.getStatus(), schedulingUpdateStatusDTO.getIdScheduling()) == 0) {
+            throw new BadRequestException("scheduling not found");
+        }
     }
 }

@@ -2,11 +2,10 @@ package ruandev.com.systemspringboot.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ruandev.com.systemspringboot.domain.Vehicle;
+import ruandev.com.systemspringboot.dto.vehicle.VehicleResponseDto;
 import ruandev.com.systemspringboot.dto.vehicle.VehiclePostDto;
 import ruandev.com.systemspringboot.dto.vehicle.VehiclePutDto;
 import ruandev.com.systemspringboot.service.VehicleService;
@@ -19,13 +18,13 @@ public class VehicleController {
     private final VehicleService vehicleService;
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<Vehicle> findById(@PathVariable Long id) {
-        return ResponseEntity.ok(vehicleService.findByIdOrThrowBadRequestException(id));
+    public ResponseEntity<VehicleResponseDto> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(VehicleResponseDto.from(vehicleService.findByIdOrThrowBadRequestException(id)));
     }
 
     @PostMapping
-    public ResponseEntity<Vehicle> save(@Valid @RequestBody VehiclePostDto vehiclePostDto) {
-        return new ResponseEntity<>(vehicleService.save(vehiclePostDto), HttpStatus.CREATED);
+    public ResponseEntity<VehicleResponseDto> save(@Valid @RequestBody VehiclePostDto vehiclePostDto) {
+        return new ResponseEntity<>(VehicleResponseDto.from(vehicleService.save(vehiclePostDto)), HttpStatus.CREATED);
     }
 
     @PutMapping

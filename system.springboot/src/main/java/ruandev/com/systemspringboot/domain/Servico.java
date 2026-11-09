@@ -28,9 +28,9 @@ public class Servico {
     @NotEmpty(message = "description is empty")
     private String shortDescription;
     private String description;
-    @NotEmpty(message = "value is empty")
+    @NotNull(message = "value is empty")
     private Double value;
-    @NotEmpty
+    @NotNull
     private Integer durationInMinutes;
     @ManyToMany(mappedBy = "services", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private Set<Scheduling> schedulings = new HashSet<>();

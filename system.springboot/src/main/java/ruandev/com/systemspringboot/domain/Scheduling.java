@@ -1,5 +1,7 @@
 package ruandev.com.systemspringboot.domain;
 
+import jakarta.validation.constraints.NotNull;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
@@ -23,9 +25,9 @@ public class Scheduling {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @NotEmpty(message = "date is empty")
+    @NotNull(message = "date is empty")
     private LocalDate data;
-    @NotEmpty(message = "time is empty")
+    @NotNull(message = "time is empty")
     private LocalTime time;
     @NotEmpty(message = "services is empty")
     @ManyToMany(fetch = FetchType.EAGER,cascade = CascadeType.ALL)
@@ -41,7 +43,7 @@ public class Scheduling {
     @ManyToOne()
     @JoinColumn(name = "id_vehicle")
     private Vehicle vehicle;
-    @NotEmpty(message = "client is empty")
+    @NotNull(message = "client is empty")
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "id_user")
     private User user;
